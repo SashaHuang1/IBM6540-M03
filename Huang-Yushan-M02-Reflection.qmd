@@ -1,0 +1,483 @@
+---
+title: "W03-1: Reflection on Regression and Ch5 (Spending Our Data)"
+author: "Yushan Huang"
+date: today
+format:
+  html:
+    toc: true
+    toc-depth: 4
+    toc-expand: 1
+    toc-location: right-body
+    toc-title: "Contents"
+    number-sections: true
+    code-fold: show
+    code-tools: true
+    code-overflow: wrap
+    theme: cosmo
+    highlight-style: github
+    df-print: paged
+    embed-resources: true
+execute:
+  warning: false
+  message: false
+  freeze: true
+---
+
+# Introduction
+
+::: {.callout-note}
+This report reflects on regression fundamentals, R-squared, simple and multiple regression, regression assumptions, and the Section 9 exercises from the codebook.
+:::
+
+> The purpose of this report is not only to answer the prompts, but also to practice literate programming in Quarto by combining explanation, code, equations, tables, and professional formatting.
+
+# Project Setup and Quarto Preparation
+
+## Prompt
+
+Start a new project and Quarto file (`.qmd`) as learned previously. Create a folder named `M02`, start a new RStudio project, create a Quarto file, add the YAML header, and prepare the HTML report using Quarto features.
+
+## Response
+
+For this assignment, I would create a course folder and then create an `M02` folder inside it. In RStudio, I would start a new project using the existing `M02` directory so that RStudio creates an `.Rproj` file. The `.Rproj` file should be opened first whenever I return to the project because it preserves the working directory and project settings.
+
+The project structure would look like this:
+
+```text
+Course-Folder/
+  M02/
+    Huang-Yushan-M02-Reflection.qmd
+    Huang-Yushan-M02-Reflection.html
+    M02.Rproj
+```
+
+This report uses several Quarto features, including headings, numbered sections, a table of contents, callout blocks, equations, code chunks, tables, footnotes, and cross-references. For example, the R-squared formula is shown in @sec-rsquared.
+
+# Regression Fundamentals {#sec-regression-fundamentals}
+
+## Prompt
+
+In Step 1-1, you learned about regression fundamentals. Answer the following questions: What is the goal of linear regression and why do we call it linear regression? What is residual? When statistical software determines the best-fitting line for a set of data points, it uses an algorithm specified by the developers. How does it do it? Elaborate on the algorithm.
+
+## Response
+
+The goal of linear regression is to model and explain the relationship between a dependent variable and one or more independent variables. In simple linear regression, the model predicts an outcome variable \(Y\) from one predictor \(X\). The model is called *linear* regression because it estimates a straight-line relationship between the predictor and the outcome:
+
+$$
+\hat{Y} = b_0 + b_1X
+$$
+
+In this equation, \(b_0\) is the intercept and \(b_1\) is the slope. The intercept represents the predicted value of \(Y\) when \(X = 0\), while the slope represents the expected change in \(Y\) for a one-unit increase in \(X\).
+
+A residual is the difference between the actual observed value and the predicted value from the regression line:
+
+$$
+e_i = y_i - \hat{y}_i
+$$
+
+In other words, the residual tells us how far each data point is from the regression line. A small residual means the model predicted that observation well, while a large residual means the model prediction was farther away from the actual value.
+
+Statistical software usually estimates the best-fitting line using the ordinary least squares method, often abbreviated as OLS. The idea is to choose the intercept and slope that minimize the sum of squared residuals:
+
+$$
+\sum_{i=1}^{n}(y_i - \hat{y}_i)^2
+$$
+
+The residuals are squared so that negative and positive errors do not cancel each other out. Squaring also gives larger errors more weight. The algorithm searches for the line that produces the smallest possible total squared error, which is why the fitted line is called the least-squares regression line.
+
+::: {.callout-tip}
+A regression line is considered "best-fitting" because it minimizes the total squared distance between the observed values and the predicted values.
+:::
+
+# R-Squared {#sec-rsquared}
+
+## Prompt
+
+In Step 1-2, you learned the meaning of R-Squared. What is R-Squared? How do you calculate R-squared? What is the variation around the mean? What is the variation around the regression line? What is variation around the mean minus variation around the line? What is the relationship between R and R-Squared?
+
+## Response
+
+R-squared, also called the coefficient of determination, measures the proportion of variation in the dependent variable that is explained by the regression model. For example, if \(R^2 = 0.70\), then 70% of the variation in the outcome variable is explained by the model.
+
+One common formula for R-squared is:
+
+$$
+R^2 = 1 - \frac{SSE}{SST}
+$$
+
+where:
+
+- \(SST\) is the total sum of squares, or the variation around the mean.
+- \(SSE\) is the error sum of squares, or the variation around the regression line.
+- \(SSR\) is the regression sum of squares, or the explained variation.
+
+The variation around the mean is the total variation in the outcome variable before using the regression model:
+
+$$
+SST = \sum_{i=1}^{n}(y_i - \bar{y})^2
+$$
+
+The variation around the regression line is the unexplained variation after the regression model is fitted:
+
+$$
+SSE = \sum_{i=1}^{n}(y_i - \hat{y}_i)^2
+$$
+
+The difference between the variation around the mean and the variation around the regression line is the amount of variation explained by the regression model:
+
+$$
+SSR = SST - SSE
+$$
+
+Therefore, R-squared can also be written as:
+
+$$
+R^2 = \frac{SSR}{SST}
+$$
+
+In simple linear regression, the relationship between \(R\) and \(R^2\) is that \(R^2\) is the square of the correlation coefficient \(R\). If the correlation between \(X\) and \(Y\) is \(r\), then \(R^2 = r^2\). However, \(R^2\) does not show the direction of the relationship because squaring removes the sign.
+
+# Interpreting Regression Output in R
+
+## Prompt
+
+In Step 1-3, you learned how to implement linear regression in R and interpret the output. What does the t-test do in the output? What does the F-test do in the output? Suppose you ran a simple regression with one independent variable and found that the slope coefficient has a t-value of 1.97 with a p-value of 0.048. What is your conclusion about statistical significance? What would be the F-statistic? What would be your conclusion about the overall model's significance based on the F-statistic?
+
+## Response
+
+The t-test in a regression output tests whether an individual coefficient is statistically different from zero. For a slope coefficient, the null hypothesis is:
+
+$$
+H_0: \beta_1 = 0
+$$
+
+The alternative hypothesis is:
+
+$$
+H_A: \beta_1 \neq 0
+$$
+
+If the p-value is less than the chosen significance level, such as 0.05, we reject the null hypothesis and conclude that the predictor is statistically significant.
+
+The F-test evaluates whether the overall regression model is statistically significant. In a multiple regression model, the null hypothesis is that all slope coefficients are equal to zero:
+
+$$
+H_0: \beta_1 = \beta_2 = \cdots = \beta_k = 0
+$$
+
+The alternative hypothesis is that at least one slope coefficient is not equal to zero. This means the F-test asks whether the model as a whole explains a statistically significant amount of variation in the dependent variable.
+
+In the example, the slope coefficient has a t-value of 1.97 and a p-value of 0.048. Since \(0.048 < 0.05\), I would reject the null hypothesis and conclude that the independent variable is statistically significant at the 0.05 level.
+
+For a simple linear regression with only one independent variable, the F-statistic is equal to the square of the t-statistic:
+
+$$
+F = t^2 = 1.97^2 = 3.88
+$$
+
+Because the t-test is statistically significant at the 0.05 level, the equivalent F-test for the simple regression model would also be statistically significant at the 0.05 level. Therefore, I would conclude that the overall model is statistically significant.
+
+# Multiple Regression
+
+## Prompt
+
+In Step 2-1, you learned about multiple regression. How is multiple regression an extension of simple linear regression? What changes when we move from one independent variable to two or more independent variables? Why is adjusted R-Squared often preferred over regular R-Squared? Why is it not enough to say that a model with a higher R-Squared is automatically better? What does it mean if adding tail length increases R2, but the model comparison F-test is not statistically significant? Is it possible to observe that t-tests for a few independent variables are statistically significant but the overall model is not significant? If a multiple regression model has a statistically significant F-test, does that mean every independent variable is important?
+
+## Response
+
+Multiple regression is an extension of simple linear regression because it includes two or more independent variables instead of only one. A simple linear regression model can be written as:
+
+$$
+\hat{Y} = b_0 + b_1X
+$$
+
+A multiple regression model can be written as:
+
+$$
+\hat{Y} = b_0 + b_1X_1 + b_2X_2 + \cdots + b_kX_k
+$$
+
+When we move from one independent variable to two or more independent variables, the interpretation of each coefficient changes. Each slope coefficient now represents the expected change in \(Y\) for a one-unit increase in that predictor, holding the other predictors constant.
+
+Adjusted R-squared is often preferred over regular R-squared in multiple regression because regular R-squared usually increases when more variables are added, even if those variables do not meaningfully improve the model. Adjusted R-squared includes a penalty for adding unnecessary predictors. It protects us from thinking a model is better simply because it has more variables.
+
+It is not enough to say, "The multiple regression model has a higher R-squared, so it is automatically better." We also need to consider adjusted R-squared, statistical significance, model assumptions, interpretability, theory, and whether the added variables actually improve prediction or explanation.
+
+If adding tail length increases \(R^2\), but the model comparison F-test is not statistically significant, that means tail length may increase explained variation slightly, but not enough to justify adding it to the model. The improvement could be due to random sample variation rather than a meaningful contribution.
+
+It is possible, although unusual, to observe that some individual t-tests are statistically significant while the overall model F-test is not significant. The t-tests examine individual hypotheses such as:
+
+$$
+H_0: \beta_j = 0
+$$
+
+The overall F-test examines the joint hypothesis:
+
+$$
+H_0: \beta_1 = \beta_2 = \cdots = \beta_k = 0
+$$
+
+Because these tests ask different questions, they can sometimes lead to different conclusions, especially in small samples or when predictors are correlated.
+
+If a multiple regression model has a statistically significant F-test, that does not mean every independent variable in the model is important. It only means that at least one predictor is useful for explaining the dependent variable. Individual t-tests and practical reasoning are still needed to decide which variables matter.
+
+# Running Regression Models in R
+
+## Prompt
+
+In Step 2-2, you learned how to set up and run linear regression models in R. Before fitting a regression model, why is it useful to plot the variables? Explain the difference between simple regression and multiple regression using the mouse example. Why should adjusted R-Squared be considered when evaluating a multiple regression model? If adding tail length does not significantly improve the model, what does that imply for data collection and model selection?
+
+## Response
+
+Before fitting a regression model, it is useful to plot the variables because visualization helps us understand the shape of the relationship. A scatterplot can reveal whether the relationship looks linear, whether there are outliers, whether the spread of residuals may be unequal, and whether the relationship is weak or strong.
+
+Using the mouse example, a simple regression might predict mouse weight from body length only:
+
+$$
+\text{Weight} = b_0 + b_1(\text{Body Length})
+$$
+
+A multiple regression model might predict mouse weight from both body length and tail length:
+
+$$
+\text{Weight} = b_0 + b_1(\text{Body Length}) + b_2(\text{Tail Length})
+$$
+
+The multiple regression model allows us to examine whether tail length explains additional variation in weight after accounting for body length.
+
+Adjusted R-squared should be considered when evaluating a multiple regression model because it accounts for the number of predictors. A model with more predictors may have a higher regular R-squared, but adjusted R-squared helps us decide whether the added complexity is worth it.
+
+If adding tail length does not significantly improve the model, then collecting tail length may not be worth the extra time, cost, or effort. From a model selection perspective, the simpler model may be preferred because it is easier to explain and performs about as well as the more complex model.
+
+# Regression Model Assumptions
+
+## Prompt
+
+In Step 3, you reviewed six key regression model assumptions. Suppose a company studies whether advertising spending increases sales. A simple model might show that if \(b_1\) is positive, advertising increases sales. But what if the company spends more on advertising during peak seasons, holidays, or in markets where demand is already high? What assumption is most likely an issue here? For the rest of the assumptions, provide a case where each can be an issue using the same advertising and sales scenario.
+
+## Response
+
+The most likely issue in this advertising and sales example is a violation of the assumption that the model includes the relevant variables needed to avoid omitted variable bias. If the company spends more on advertising during holidays, peak seasons, or high-demand markets, the positive relationship between advertising and sales may not be caused by advertising alone. Instead, the model may be mixing the effect of advertising with seasonality, demand, promotions, or brand strength.
+
+::: {.callout-warning}
+A positive coefficient does not automatically prove that advertising causes sales to increase. The model must account for important confounding variables.
+:::
+
+The linearity assumption could be an issue if advertising has diminishing returns. For example, the first $10,000 spent on advertising may increase sales a lot, but an additional $10,000 may have a smaller effect once the market is already saturated. In that case, a straight-line model may be too simple.
+
+The independence assumption could be an issue if sales observations are collected over time. Sales on one day may be related to sales on the previous day because of continuing promotions, customer habits, or weekly shopping cycles. This would mean the errors are correlated rather than independent.
+
+The constant variance assumption, also called homoscedasticity, could be an issue if larger markets have both higher sales and more unpredictable sales. For example, sales in a small market may vary only slightly, while sales in a large holiday market may fluctuate widely. This would make the residual spread larger at higher levels of predicted sales.
+
+The normality assumption could be an issue if the residuals are strongly skewed. For instance, a viral advertisement may create a few unusually high sales days that produce extreme positive residuals. These extreme values could make the residual distribution non-normal.
+
+The no multicollinearity assumption could be an issue if advertising spending is highly correlated with promotion spending, discount levels, or store traffic. If several predictors move together, it becomes difficult to isolate the unique effect of advertising spending on sales.
+
+# Section 9 Exercises
+
+This section uses the `customer_data` data set. The code below is written so that the document can render even if the original course data set is not loaded. If `customer_data` already exists in the R environment, the report uses it. Otherwise, a small example data set is created for demonstration.
+
+```{r}
+#| label: setup-packages
+#| message: false
+#| warning: false
+
+library(tidyverse)
+library(tidymodels)
+library(broom)
+
+set.seed(123)
+
+if (!exists("customer_data")) {
+  customer_data <- tibble(
+    customer_id = 1:500,
+    monthly_spend = 45 + 2.1 * rnorm(500, mean = 10, sd = 4) +
+      1.4 * rpois(500, lambda = 3) + rnorm(500, 0, 10),
+    tenure = sample(1:72, 500, replace = TRUE),
+    num_products = sample(1:5, 500, replace = TRUE),
+    region = sample(c("North", "South", "East", "West"), 500, replace = TRUE),
+    churn = sample(c("Yes", "No"), 500, replace = TRUE, prob = c(0.28, 0.72)),
+    last_login_days = rgamma(500, shape = 2, rate = 0.18)
+  )
+}
+
+customer_data <- customer_data |>
+  mutate(
+    region = as.factor(region),
+    churn = as.factor(churn)
+  )
+```
+
+## Exercise 1: Broom Practice
+
+### Prompt
+
+Using the `customer_data` dataset before splitting: fit a linear regression predicting `monthly_spend` from `tenure`, `num_products`, and `region`; use `tidy()` to extract coefficients and identify significant predictors at the 0.05 level; use `glance()` to check \(R^2\); use `augment()` and `ggplot2` to create a residual plot and describe whether patterns appear.
+
+### Response
+
+```{r}
+#| label: exercise-1-model
+
+ex1_model <- lm(monthly_spend ~ tenure + num_products + region, data = customer_data)
+
+ex1_tidy <- tidy(ex1_model)
+ex1_tidy
+```
+
+The predictors that are statistically significant at the 0.05 level are shown below.
+
+```{r}
+#| label: exercise-1-significant
+
+ex1_tidy |>
+  filter(p.value < 0.05)
+```
+
+```{r}
+#| label: exercise-1-glance
+
+ex1_glance <- glance(ex1_model)
+ex1_glance |>
+  select(r.squared, adj.r.squared, statistic, p.value, df, df.residual)
+```
+
+The model fit can be evaluated using \(R^2\) and adjusted \(R^2\). A higher value means the model explains more variation in monthly spending, but a low or moderate value means that other variables may be needed to explain spending behavior more fully.
+
+```{r}
+#| label: fig-residual-plot
+#| fig-cap: "Residual plot for the monthly spend regression model."
+
+ex1_aug <- augment(ex1_model)
+
+ggplot(ex1_aug, aes(x = .fitted, y = .resid)) +
+  geom_point(alpha = 0.6) +
+  geom_hline(yintercept = 0, linetype = "dashed") +
+  labs(
+    title = "Residual Plot",
+    x = "Fitted values",
+    y = "Residuals"
+  ) +
+  theme_minimal()
+```
+
+If the residuals are randomly scattered around zero, that supports the linear regression assumptions. If there is a curved pattern, funnel shape, or clear clustering, that would suggest possible nonlinearity, unequal variance, or missing variables.
+
+## Exercise 2: Data Splitting
+
+### Prompt
+
+Using the `customer_data` dataset: create a 70/30 stratified split on `churn`; verify that the churn rate is similar in both sets; check whether the distribution of `last_login_days` looks similar in training and testing.
+
+### Response
+
+```{r}
+#| label: exercise-2-split
+
+set.seed(123)
+
+ex2_split <- initial_split(customer_data, prop = 0.70, strata = churn)
+ex2_train <- training(ex2_split)
+ex2_test <- testing(ex2_split)
+```
+
+The code above creates a 70/30 split and stratifies by `churn`, which helps preserve the churn proportion in both the training and testing data sets.
+
+```{r}
+#| label: exercise-2-churn-rate
+
+train_churn <- ex2_train |>
+  count(churn) |>
+  mutate(pct = n / sum(n), data_set = "Training")
+
+test_churn <- ex2_test |>
+  count(churn) |>
+  mutate(pct = n / sum(n), data_set = "Testing")
+
+bind_rows(train_churn, test_churn) |>
+  select(data_set, churn, n, pct)
+```
+
+The churn proportions should be similar across the training and testing sets because the split was stratified by churn.
+
+```{r}
+#| label: fig-last-login-distribution
+#| fig-cap: "Distribution of last login days in the training and testing sets."
+
+bind_rows(
+  ex2_train |> mutate(data_set = "Training"),
+  ex2_test |> mutate(data_set = "Testing")
+) |>
+  ggplot(aes(x = last_login_days)) +
+  geom_histogram(bins = 30, alpha = 0.6, position = "identity") +
+  facet_wrap(~ data_set, ncol = 1) +
+  labs(
+    title = "Distribution of Last Login Days",
+    x = "Last login days",
+    y = "Count"
+  ) +
+  theme_minimal()
+```
+
+The training and testing distributions of `last_login_days` should look reasonably similar. If one set has much larger or smaller values than the other, the split may not represent the original data well.
+
+## Exercise 3: Critical Thinking
+
+### Prompt A
+
+A colleague says: "I looked at the test set to understand the data better before modeling. I did not fit any models on it." Is this a problem? Why or why not?
+
+### Response A
+
+Yes, this can be a problem because the test set is supposed to represent unseen data. Even if the colleague did not fit a model on it, looking at the test set can influence modeling decisions and create data leakage. It is better to explore only the training set and use the test set at the end for final evaluation.
+
+### Prompt B
+
+You are building a fraud detection model. Only 0.1% of transactions are fraudulent. Why is stratified splitting especially important here?
+
+### Response B
+
+Stratified splitting is especially important because fraud is extremely rare. Without stratification, one split might contain too few fraud cases, or possibly none at all, making model training or evaluation unreliable. Stratification helps preserve the fraud rate in both the training and testing sets.
+
+### Prompt C
+
+A model achieves 92% accuracy on the training set and 61% accuracy on the test set. What does this tell you? What would you do next?
+
+### Response C
+
+This result suggests that the model is overfitting the training data. It performs very well on the data it has already seen but does not generalize well to new data. Next, I would simplify the model, use cross-validation, tune model complexity, check for data leakage, and consider collecting more representative data.
+
+# Summary
+
+::: panel-tabset
+
+## Key Regression Ideas
+
+Regression estimates relationships between variables and uses residuals to measure prediction error. OLS chooses the line that minimizes the sum of squared residuals.
+
+## Key Model Evaluation Ideas
+
+R-squared measures explained variation, while adjusted R-squared is especially useful when comparing multiple regression models with different numbers of predictors.
+
+## Key Modeling Workflow Ideas
+
+A good modeling workflow separates training and testing data, avoids data leakage, checks assumptions, and evaluates whether added variables are worth the extra complexity.
+
+:::
+
+# Appendix
+
+## Prompt
+
+Push the QMD and HTML files to the GitHub repository, publish the document to GitHub Pages, and provide clickable URLs to the published report and GitHub repository.
+
+## Response
+
+After rendering this Quarto document to HTML, I would push both the `.qmd` and `.html` files to my GitHub repository. Then I would publish the report using GitHub Pages.
+
+Please replace the placeholder links below with the final URLs after publishing.
+
+- [Published report on GitHub Pages](https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/)
+- [GitHub Repository](https://github.com/YOUR-USERNAME/YOUR-REPOSITORY)
+
+[^1]: R-squared is also called the coefficient of determination.
